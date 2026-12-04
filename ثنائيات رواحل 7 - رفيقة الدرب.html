@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ثنائيات رواحل 7 — أكاديمية الجيل الصاعد</title>
+    <style>
+        /* تعريف المتغيرات اللونية الزهرية والوردية واللافندر والذهبي الناعم */
+        :root {
+            --bg-top: #fff5f9;
+            --bg-mid: #fce7f3;
+            --bg-lavender: #f5efff;
+            --rose-deep: #9d174d;
+            --rose-main: #db2777;
+            --rose-soft: #fbcfe8;
+            --lavender-main: #7e22ce;
+            --lavender-soft: #f3e8ff;
+            --gold-accent: #d97706;
+            --ink-main: #381428;
+            --ink-muted: #6e3653;
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --border-soft: rgba(244, 114, 182, 0.45);
+        }
+
+        /* إعادة ضبط شاملة ومريحة للهواتف والكمبيوتر */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, "Segoe UI", Tahoma, "Noto Naskh Arabic", "Cairo", sans-serif;
+            color: var(--ink-main);
+            background-color: var(--bg-top);
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(249, 168, 212, 0.55) 0%, transparent 45%),
+                radial-gradient(circle at 88% 14%, rgba(216, 180, 254, 0.48) 0%, transparent 45%),
+                radial-gradient(circle at 50% 95%, rgba(253, 230, 138, 0.35) 0%, transparent 55%);
+            overflow-x: hidden;
+            line-height: 1.65;
+        }
+
+        /* طبقة الخلفية الزهرية: بتلات متساقطة وفراشات مرفرفة بدون أي ملامح وجه */
+        .ambient-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        @keyframes petalFall {
+            0% {
+                transform: translate3d(0, -40px, 0) rotate(0deg) scale(0.85);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.85;
+            }
+            85% {
+                opacity: 0.85;
+            }
+            100% {
+                transform: translate3d(var(--drift, 36px), calc(100vh + 50px), 0) rotate(var(--spin, 300deg)) scale(1.05);
+                opacity: 0;
+            }
+        }
+
+        @keyframes butterflyDrift {
+            0%, 100% {
+                transform: translate3d(0, 0, 0) rotate(-5deg);
+            }
+            25% {
+                transform: translate3d(16px, -14px, 0) rotate(7deg);
+            }
+            50% {
+                transform: translate3d(28px, 4px, 0) rotate(-3deg);
+            }
+            75% {
+                transform: translate3d(10px, 14px, 0) rotate(6deg);
+            }
+        }
+
+        @keyframes wingBeat {
+            0%, 100% {
+                transform: scaleX(1);
+            }
+            50% {
+                transform: scaleX(0.42);
+            }
+        }
+
+        @keyframes gentleBloom {
+            0%, 100% {
+                transform: scale(1) rotate(0deg);
+            }
+            50% {
+                transform: scale(1.07) rotate(4deg);
+            }
+        }
+
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: translateY(14px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .petal {
+            position: absolute;
+            top: -36px;
+            animation: petalFall var(--dur, 11s) linear var(--delay, 0s) infinite;
+        }
+
+        .butterfly {
+            position: absolute;
+            animation: butterflyDrift var(--b-dur, 9s) ease-in-out var(--b-delay, 0s) infinite;
+        }
+
+        .butterfly-wings {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: wingBeat 0.45s ease-in-out infinite;
+        }
+
+        .bloom-icon {
+            display: inline-block;
+            animation: gentleBloom 3.8s ease-in-out infinite;
+        }
+
+        .card-animate {
+            animation: cardAppear 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* وضع إيقاف الحركة البصرية */
+        body.motion-paused .petal,
+        body.motion-paused .butterfly,
+        body.motion-paused .butterfly-wings,
+        body.motion-paused .bloom-icon,
+        body.motion-paused .card-animate {
+            animation: none !important;
+        }
+        body.motion-paused .petal {
+            display: none;
+        }
+
+        /* التخطيط العام */
+        .page-shell {
+            position: relative;
+            z-index: 1;
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 18px 16px 64px;
+        }
+
+        .top-utility {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(219, 39, 119, 0.25);
+            color: var(--rose-deep);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .motion-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ffffff;
+            border: 1.5px solid #f9a8d4;
+            color: var(--rose-deep);
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(219, 39, 119, 0.1);
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .motion-btn:hover {
+            background: #fdf2f8;
+            transform: translateY(-1px);
+        }
+
+        .header-card {
+            text-align: center;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(253, 242, 248, 0.9), rgba(245, 239, 255, 0.88));
+            border: 1.5px solid var(--border-soft);
+            border-radius: 28px;
+            padding: 24px 20px;
+            box-shadow: 0 14px 36px rgba(157, 23, 77, 0.09);
+            margin-bottom: 18px;
+        }
+
+        .academy-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(90deg, #fce7f3, #f3e8ff);
+            border: 1px solid #f5d0fe;
+            color: var(--rose-deep);
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .main-title {
+            margin: 0;
+            font-size: clamp(1.75rem, 5vw, 2.5rem);
+            font-weight: 900;
+            background: linear-gradient(90deg, #9d174d 0%, #db2777 50%, #7e22ce 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .subtitle {
+            margin: 8px auto 0;
+            max-width: 540px;
+            font-size: 14px;
+            color: var(--ink-muted);
+            font-weight: 500;
+        }
+
+        /* شريط التبديل بين ركن الطالبات ومتابعة المشرفة */
+        .nav-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1.5px solid var(--border-soft);
+            padding: 8px;
+            border-radius: 22px;
+            box-shadow: 0 8px 24px rgba(157, 23, 77, 0.07);
+            margin-bottom: 20px;
+        }
+
+        .nav-tab-btn {
+            border: none;
+            border-radius: 16px;
+            padding: 12px 14px;
+            font-size: 14.5px;
+            font-weight: 800;
+            cursor: pointer;
+            background: transparent;
+            color: var(--ink-muted);
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .nav-tab-btn:hover {
+            background: #fdf2f8;
+            color: var(--rose-deep);
+        }
+
+        .nav-tab-btn.active {
+            background: linear-gradient(135deg, #be185d 0%, #db2777 55%, #ec4899 100%);
+            color: #ffffff;
+            box-shadow: 0 8px 20px rgba(219, 39, 119, 0.32);
+        }
+
+        /* البطاقات الزجاجية الزهرية */
+        .panel-card {
+            background: var(--card-bg);
+            border: 1.5px solid var(--border-soft);
+            border-radius: 28px;
+            padding: 24px 20px;
+            box-shadow: 0 16px 40px rgba(157, 23, 77, 0.09);
+            margin-bottom: 18px;
+        }
+
+        .section-heading {
+            margin: 0 0 6px;
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--rose-deep);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-desc {
+            margin: 0 0 18px;
+            font-size: 13.5px;
+            color: var(--ink-muted);
+        }
+
+        .field-group {
+            margin-bottom: 16px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--rose-deep);
+            margin-bottom: 6px;
+        }
+
+        .input-control,
+        .select-control {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 16px;
+            border: 1.5px solid #f5c2dc;
+            background: #fff9fc;
+            color: var(--ink-main);
+            font-size: 14.5px;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .input-control:focus,
+        .select-control:focus {
+            border-color: var(--rose-main);
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(219, 39, 119, 0.14);
+        }
+
+        .primary-btn {
+            width: 100%;
+            border: none;
+            border-radius: 18px;
+            padding: 14px 18px;
+            font-size: 16px;
+            font-weight: 900;
+            color: #ffffff;
+            background: linear-gradient(135deg, #be185d 0%, #db2777 50%, #ec4899 100%);
+            box-shadow: 0 10px 24px rgba(219, 39, 119, 0.34);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .primary-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 28px rgba(219, 39, 119, 0.42);
+        }
+
+        .primary-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .primary-btn:disabled {
+            opacity: 0.48;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .secondary-btn {
+            border: 1.5px solid #f472b6;
+            background: #ffffff;
+            color: var(--rose-deep);
+            border-radius: 14px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .secondary-btn:hover {
+            background: #fdf2f8;
+            border-color: var(--rose-main);
+        }
+
+        .danger-btn {
+            border: 1.5px solid #fda4af;
+            background: #fff1f2;
+            color: #9f1239;
+            border-radius: 14px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .danger-btn:hover {
+            background: #ffe4e6;
+        }
+
+        /* بطاقة نتيجة الكشف للطالبة */
+        .result-card {
+            margin-top: 22px;
+            padding: 22px 18px;
+            border-radius: 24px;
+            background: linear-gradient(160deg, #fff5f9 0%, #fce7f3 48%, #f5efff 100%);
+            border: 2px solid #f472b6;
+            box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.75), 0 12px 26px rgba(157, 23, 77, 0.12);
+            text-align: center;
+        }
+
+        .badge-saved {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ffffff;
+            border: 1px solid #f9a8d4;
+            color: var(--rose-deep);
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+
+        .partner-role {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--lavender-main);
+            margin-bottom: 6px;
+        }
+
+        .partner-names-box {
+            margin: 10px 0 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .partner-name-pill {
+            width: 100%;
+            max-width: 440px;
+            background: #ffffff;
+            border: 1.5px solid #f9a8d4;
+            border-radius: 18px;
+            padding: 12px 16px;
+            font-size: clamp(1.15rem, 3.8vw, 1.5rem);
+            font-weight: 900;
+            color: var(--rose-deep);
+            box-shadow: 0 6px 16px rgba(219, 39, 119, 0.1);
+        }
+
+        .partner-name-pill.trio-alt {
+            border-color: #d8b4fe;
+            color: var(--lavender-main);
+        }
+
+        .reason-box {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid #fbcfe8;
+            border-radius: 18px;
+            padding: 12px 14px;
+            text-align: right;
+            margin-bottom: 14px;
+        }
+
+        .reason-title {
+            font-size: 12.5px;
+            font-weight: 900;
+            color: var(--gold-accent);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .reason-text {
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--ink-main);
+        }
+
+        .copy-feedback {
+            margin-top: 8px;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: #15803d;
+            min-height: 20px;
+        }
+
+        /* لوحة المشرفة */
+        .stats-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .stats-counter {
+            background: #fce7f3;
+            border: 1px solid #f472b6;
+            color: var(--rose-deep);
+            font-weight: 900;
+            font-size: 13.5px;
+            padding: 6px 14px;
+            border-radius: 999px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 14px;
+            background: #fce7f3;
+            border: 1px solid #fbcfe8;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #9d174d 0%, #db2777 55%, #a855f7 100%);
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+
+        .admin-actions-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 10px;
+        }
+
+        .groups-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .group-item-card {
+            background: #fff9fc;
+            border: 1.5px solid #fbcfe8;
+            border-radius: 20px;
+            padding: 14px;
+        }
+
+        .group-item-card.is-trio {
+            background: #faf5ff;
+            border-color: #d8b4fe;
+        }
+
+        .group-item-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            font-size: 12.5px;
+            font-weight: 800;
+        }
+
+        .group-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 800;
+        }
+
+        .tag-pair {
+            background: #fce7f3;
+            color: var(--rose-deep);
+        }
+
+        .tag-trio {
+            background: #f3e8ff;
+            color: var(--lavender-main);
+        }
+
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .member-row {
+            background: #ffffff;
+            border: 1px solid #f5d0fe;
+            border-radius: 14px;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .member-row.done {
+            border-color: #f472b6;
+            background: #fdf2f8;
+        }
+
+        .status-pill {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .pill-done {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .pill-waiting {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        .mini-reset-btn {
+            border: none;
+            background: #ffe4e6;
+            color: #9f1239;
+            border-radius: 8px;
+            padding: 2px 7px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .mini-reset-btn:hover {
+            background: #fecdd3;
+        }
+
+        .group-reason-note {
+            margin: 0;
+            font-size: 12px;
+            color: var(--ink-muted);
+            background: rgba(255, 255, 255, 0.85);
+            padding: 8px 10px;
+            border-radius: 12px;
+            border: 1px dashed #f5c2dc;
+        }
+
+        /* نافذة حوار مخصصة (بديل alert و confirm تماماً) */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(56, 20, 40, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 100;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 440px;
+            background: #ffffff;
+            border: 2px solid #f472b6;
+            border-radius: 26px;
+            padding: 22px 20px;
+            box-shadow: 0 24px 50px rgba(56, 20, 40, 0.25);
+            text-align: center;
+        }
+
+        .modal-title {
+            margin: 0 0 8px;
+            font-size: 17px;
+            font-weight: 900;
+            color: var(--rose-deep);
+        }
+
+        .modal-text {
+            margin: 0 0 18px;
+            font-size: 13.5px;
+            color: var(--ink-muted);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- طبقة الزينة البصرية: فراشات وبتلات متساقطة بدون أي ملامح وجه -->
+    <div class="ambient-layer" id="ambientLayer" aria-hidden="true">
+        <div class="butterfly" style="top: 11%; right: 6%; --b-dur: 8.8s; --b-delay: 0s;">
+            <svg width="42" height="34" viewBox="0 0 64 52" fill="none">
+                <g class="butterfly-wings">
+                    <path d="M32 26C23 9 6 4 4 18C2 28 16 32 32 28C48 32 62 28 60 18C58 4 41 9 32 26Z" fill="#f472b6" fill-opacity="0.82"/>
+                    <path d="M32 28C22 30 11 38 15 46C19 52 28 42 32 30C36 42 45 52 49 46C53 38 42 30 32 28Z" fill="#fbcfe8" fill-opacity="0.9"/>
+                    <circle cx="16" cy="18" r="2.8" fill="#fff1f2"/>
+                    <circle cx="48" cy="18" r="2.8" fill="#fff1f2"/>
+                </g>
+                <rect x="30.5" y="13" width="3" height="25" rx="1.5" fill="#831843"/>
+            </svg>
+        </div>
+
+        <div class="butterfly" style="top: 48%; left: 4%; --b-dur: 10.6s; --b-delay: 1.8s;">
+            <svg width="36" height="30" viewBox="0 0 64 52" fill="none">
+                <g class="butterfly-wings">
+                    <path d="M32 26C23 9 6 4 4 18C2 28 16 32 32 28C48 32 62 28 60 18C58 4 41 9 32 26Z" fill="#c084fc" fill-opacity="0.76"/>
+                    <path d="M32 28C22 30 11 38 15 46C19 52 28 42 32 30C36 42 45 52 49 46C53 38 42 30 32 28Z" fill="#f3e8ff" fill-opacity="0.9"/>
+                </g>
+                <rect x="30.5" y="13" width="3" height="25" rx="1.5" fill="#6b21a8"/>
+            </svg>
+        </div>
+
+        <div class="butterfly" style="bottom: 14%; right: 8%; --b-dur: 9.4s; --b-delay: 3.1s;">
+            <svg width="34" height="28" viewBox="0 0 64 52" fill="none">
+                <g class="butterfly-wings">
+                    <path d="M32 26C23 9 6 4 4 18C2 28 16 32 32 28C48 32 62 28 60 18C58 4 41 9 32 26Z" fill="#fb7185" fill-opacity="0.78"/>
+                    <path d="M32 28C22 30 11 38 15 46C19 52 28 42 32 30C36 42 45 52 49 46C53 38 42 30 32 28Z" fill="#ffe4e6" fill-opacity="0.9"/>
+                </g>
+                <rect x="30.5" y="13" width="3" height="25" rx="1.5" fill="#9f1239"/>
+            </svg>
+        </div>
+
+        <div id="petalsLayer"></div>
+    </div>
+
+    <div class="page-shell">
+        <!-- شريط الأدوات العلوي -->
+        <div class="top-utility">
+            <span class="status-chip">
+                <span>✨</span>
+                <span>25 طالبة • 11 ثنائية + 1 ثلاثية</span>
+            </span>
+            <button type="button" id="motionToggleBtn" class="motion-btn">
+                <span id="motionIcon">🦋</span>
+                <span id="motionLabel">إيقاف الحركة</span>
+            </button>
+        </div>
+
+        <!-- الترويسة الرئيسية -->
+        <header class="header-card">
+            <div class="academy-pill">
+                <span class="bloom-icon">🌸</span>
+                <span>أكاديمية الجيل الصاعد • مسار رواحل 7</span>
+                <span class="bloom-icon">🌷</span>
+            </div>
+            <h1 class="main-title">ثنائيات رواحل 7</h1>
+            <p class="subtitle">
+                صحبةٌ متوافقة تُزهر في مسار رواحل؛ لتعين كلٌّ منكنّ رفيقتها على الخير، والهمة، وحفظ الأثر.
+            </p>
+        </header>
+
+        <!-- التبديل بين ركن الطالبات ولوحة المشرفة -->
+        <nav class="nav-tabs" aria-label="أقسام التطبيق">
+            <button type="button" id="tabStudentBtn" class="nav-tab-btn active">
+                <span>🌸</span>
+                <span>ركن الطالبات</span>
+            </button>
+            <button type="button" id="tabSupervisorBtn" class="nav-tab-btn">
+                <span>🌷</span>
+                <span>متابعة المشرفة</span>
+            </button>
+        </nav>
+
+        <!-- ==================== ركن الطالبات ==================== -->
+        <section id="studentSection" class="panel-card card-animate">
+            <h2 class="section-heading">
+                <span class="bloom-icon">💐</span>
+                <span>اكتشفي رفيقة دربكِ في رواحل 7</span>
+            </h2>
+            <p class="section-desc">
+                ابحثي عن اسمكِ أو اختاريه من القائمة المرتبة أبجدياً (25 طالبة)، ثم اضغطي على زر الكشف.
+            </p>
+
+            <div class="field-group">
+                <label for="studentSearchInput" class="field-label">بحث سريع بالاسم:</label>
+                <input type="text" id="studentSearchInput" class="input-control" placeholder="اكتبي جزءاً من اسمكِ للبحث الفوري..." autocomplete="off">
+            </div>
+
+            <div class="field-group">
+                <label for="studentSelect" class="field-label">اختاري اسمكِ من القائمة:</label>
+                <select id="studentSelect" class="select-control">
+                    <option value="">-- اختاري اسمكِ من هنا --</option>
+                </select>
+            </div>
+
+            <button type="button" id="revealPartnerBtn" class="primary-btn" disabled>
+                <span>اكتشفي رفيقة دربكِ</span>
+                <span>🦋✨</span>
+            </button>
+
+            <!-- بطاقة النتيجة -->
+            <div id="resultCard" class="result-card hidden card-animate">
+                <div id="alreadyRevealedBadge" class="badge-saved hidden">
+                    <span>🌸</span>
+                    <span>نتيجتكِ محفوظة مسبقاً على هذا الجهاز</span>
+                </div>
+
+                <div id="partnerRoleLabel" class="partner-role">رفيقة دربكِ في رواحل 7</div>
+                <div id="partnerNamesContainer" class="partner-names-box"></div>
+
+                <div class="reason-box">
+                    <div class="reason-title">
+                        <span>🌼</span>
+                        <span>سبب التوافق</span>
+                    </div>
+                    <p id="compatibilityReasonText" class="reason-text"></p>
+                </div>
+
+                <button type="button" id="copyGreetingBtn" class="secondary-btn">
+                    <span>📋</span>
+                    <span>نسخ رسالة ترحيب جاهزة</span>
+                </button>
+                <div id="copyFeedback" class="copy-feedback" role="status" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- ==================== لوحة متابعة المشرفة ==================== -->
+        <section id="supervisorSection" class="hidden">
+            <!-- بوابة الرمز السري -->
+            <div id="supervisorGateCard" class="panel-card card-animate" style="text-align: center;">
+                <div style="font-size: 2.2rem; margin-bottom: 8px;">🔐</div>
+                <h2 class="section-heading" style="justify-content: center;">دخول لوحة متابعة المشرفة</h2>
+                <p class="section-desc">أدخلي رمز الدخول السري لفتح اللوحة فوراً (الرمز الافتراضي: 1234).</p>
+
+                <div style="max-width: 300px; margin: 0 auto;">
+                    <div class="field-group">
+                        <input type="password" id="supervisorPinInput" inputmode="numeric" class="input-control" style="text-align: center; font-size: 18px; letter-spacing: 4px;" placeholder="••••">
+                    </div>
+                    <button type="button" id="unlockSupervisorBtn" class="primary-btn">
+                        <span>فتح لوحة المشرفة</span>
+                        <span>🌷</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- لوحة التحكم بعد إدخال الرمز الصحيح -->
+            <div id="supervisorDashboardCard" class="hidden card-animate">
+                <div class="panel-card">
+                    <div class="stats-header">
+                        <div>
+                            <h2 class="section-heading" style="margin-bottom: 2px;">📊 متابعة الكشف المباشرة</h2>
+                            <p class="section-desc" style="margin: 0;">حفظ محلي فوري وموثوق لبيانات الـ 25 طالبة</p>
+                        </div>
+                        <span id="statsCounterBadge" class="stats-counter">0 / 25 طالبة (0%)</span>
+                    </div>
+
+                    <div class="progress-track">
+                        <div id="progressBarFill" class="progress-fill"></div>
+                    </div>
+
+                    <div class="admin-actions-row">
+                        <button type="button" id="openSwapModalBtn" class="secondary-btn">
+                            <span>✏️</span>
+                            <span>تبديل ثنائية / مجموعة</span>
+                        </button>
+                        <button type="button" id="openPinModalBtn" class="secondary-btn">
+                            <span>🔑</span>
+                            <span>تغيير رمز PIN</span>
+                        </button>
+                        <button type="button" id="resetAllRevealsBtn" class="danger-btn">
+                            <span>🔄</span>
+                            <span>تصفير كشف الجميع</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <h3 class="section-heading" style="margin-bottom: 12px;">
+                        <span>🌺</span>
+                        <span>قائمة المجموعات المعتمدة (11 ثنائية + 1 ثلاثية)</span>
+                    </h3>
+                    <div id="supervisorGroupsList" class="groups-list"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- نافذة حوار مخصصة للتنبيهات والتأكيد والنماذج -->
+    <div id="appModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-box card-animate">
+            <div id="modalEmoji" style="font-size: 2.2rem; margin-bottom: 8px;">🌸</div>
+            <h3 id="modalTitle" class="modal-title">تنبيه</h3>
+            <p id="modalMessage" class="modal-text"></p>
+            <div id="modalCustomBody" class="hidden" style="text-align: right; margin-bottom: 16px;"></div>
+            <div id="modalActions" class="modal-actions"></div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            // 1. القائمة المعتمدة المكونة من 25 طالبة (بعد استبعاد جويرية محمد محمود)
+            const ROSTER_25 = [
+                "ليان هيثم زهور عدي",
+                "شفق جلال عبد الوهاب",
+                "جنة علي عجيب",
+                "نور عمر طاهر",
+                "مريم مروان خالد",
+                "وداد محمد سخلة",
+                "حبيبة صلاح أبوهنطش",
+                "الما محمد شلبي",
+                "إيمان عدنان ياجود",
+                "خديجة أحمد محمد محمود فتحي",
+                "لانا عيسى صالح",
+                "آناء محمد حسن",
+                "حبيبة أشرف صلاح",
+                "رغد أسامة حسن",
+                "سلمى احمد الزغبي",
+                "لوجين عاصم إسماعيل",
+                "مريم إسلام صبحي",
+                "مريم عبدالمغني محمد جنيدي",
+                "نجاة علاء عبدالمنعم",
+                "ندى محمد أبو العطا",
+                "نــور مـحـمـد ابـو بـكر",
+                "هاجر أشرف محمود",
+                "هديجة محمد أبو شادي",
+                "هنا احمد محمد",
+                "تودد عبدالله عبدالله"
+            ];
+
+            // 2. التوزيع المعتمد: 11 ثنائية متبادلة + مجموعة ثلاثية واحدة مترابطة (25 طالبة بدون تكرار)
+            const INITIAL_GROUPS = [
+                {
+                    id: 1,
+                    type: "pair",
+                    members: ["جنة علي عجيب", "وداد محمد سخلة"],
+                    reason: "تقارب في البحث عن صحبة صالحة تعين على الخير والدين، والحرص على التوازن بين الأسرة والعبادة والقرآن والسعي للعلم النافع."
+                },
+                {
+                    id: 2,
+                    type: "pair",
+                    members: ["شفق جلال عبد الوهاب", "مريم إسلام صبحي"],
+                    reason: "كلتاهما خاتمتان للقرآن الكريم وتهتمان بالإتقان والعمل به، مع همة عالية في العلم والدعوة والكتابة والتعليم."
+                },
+                {
+                    id: 3,
+                    type: "pair",
+                    members: ["مريم مروان خالد", "حبيبة صلاح أبوهنطش"],
+                    reason: "تقيمان في تركيا وحافظتان لـ 11–12 جزءاً من القرآن، وتجمع بينهما رغبة في الأثر والتعليم مع جدول يومي نشيط."
+                },
+                {
+                    id: 4,
+                    type: "trio",
+                    members: ["آناء محمد حسن", "رغد أسامة حسن", "نــور مـحـمـد ابـو بـكر"],
+                    reason: "مجموعة ثلاثية مترابطة تجمعها همة عالية وسعي صادق للتغيير الداخلي ومجاهدة النفس على الثبات والالتزام والعمل بالعلم وسد الثغور."
+                },
+                {
+                    id: 5,
+                    type: "pair",
+                    members: ["هاجر أشرف محمود", "حبيبة أشرف صلاح"],
+                    reason: "تطابق كبير في المسار والهمة؛ كلتاهما طالبة متفوقة في مصر، حافظة للقرآن وتراجع بانتظام، وتطمح لخدمة الأمة والطب مع العلم الشرعي."
+                },
+                {
+                    id: 6,
+                    type: "pair",
+                    members: ["مريم عبدالمغني محمد جنيدي", "ندى محمد أبو العطا"],
+                    reason: "كلتاهما في مصر وتحفظ أجزاءً من القرآن وتطمح لطلب العلم والأثر في المجتمع مع تشجيع متبادل على الالتزام وإنجاز المقررات."
+                },
+                {
+                    id: 7,
+                    type: "pair",
+                    members: ["لانا عيسى صالح", "خديجة أحمد محمد محمود فتحي"],
+                    reason: "تلاقي الاهتمام بمجال التصميم وتوظيفه في الخير والدعوة وخدمة المجتمع، مع السعي للتوازن بين الدراسة وحفظ القرآن."
+                },
+                {
+                    id: 8,
+                    type: "pair",
+                    members: ["نور عمر طاهر", "إيمان عدنان ياجود"],
+                    reason: "توازن بين التزامات متعددة وحفظ أجزاء من القرآن الكريم، وسعي مشترك لرضا الله والوالدين ونفع الأمة."
+                },
+                {
+                    id: 9,
+                    type: "pair",
+                    members: ["سلمى احمد الزغبي", "هديجة محمد أبو شادي"],
+                    reason: "تقارب في الاهتمام بحفظ القرآن وتدبر السور والآيات، مع سعي مشترك لرفع الهمة وتنظيم الوقت وتجنب المشتتات."
+                },
+                {
+                    id: 10,
+                    type: "pair",
+                    members: ["ليان هيثم زهور عدي", "هنا احمد محمد"],
+                    reason: "كلتاهما في أول مسار لها بالأكاديمية وتهتم بالدراسة والأسرة والقرآن، وتسعى لعدم تراكم المقررات واستثمار الوقت."
+                },
+                {
+                    id: 11,
+                    type: "pair",
+                    members: ["لوجين عاصم إسماعيل", "تودد عبدالله عبدالله"],
+                    reason: "تقيمان في مصر وتخوضان أول تجربة لها في الأكاديمية، وتسعيان لتطوير الذات والأخلاق والارتقاء الإيماني في بيئة تربوية."
+                },
+                {
+                    id: 12,
+                    type: "pair",
+                    members: ["الما محمد شلبي", "نجاة علاء عبدالمنعم"],
+                    reason: "حرص واضح على التزكية والالتزام بالدين والبعد عن المشتتات والعمل بالعلم، وتبادل الدافع للثبات والالتزام اليومي."
+                }
+            ];
+
+            const STORAGE_KEY = "rawahil7_pairs_state_v2";
+            const DEFAULT_PIN = "1234";
+
+            // الحالة الداخلية للتطبيق
+            let appState = loadState();
+            let activeTab = "student";
+            let supervisorUnlocked = false;
+            let motionPaused = false;
+
+            function createDefaultState() {
+                return {
+                    roster: [...ROSTER_25],
+                    groups: JSON.parse(JSON.stringify(INITIAL_GROUPS)),
+                    revealed: {},
+                    pin: DEFAULT_PIN
+                };
+            }
+
+            // قراءة الحالة من localStorage بأمان مع ضمان سلامة البيانات
+            function loadState() {
+                try {
+                    const raw = window.localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return createDefaultState();
+                    const parsed = JSON.parse(raw);
+                    if (!parsed || !Array.isArray(parsed.groups) || parsed.groups.length === 0) {
+                        return createDefaultState();
+                    }
+                    const cleanRoster = Array.isArray(parsed.roster) && parsed.roster.length === 25
+                        ? parsed.roster.filter(function (n) { return !n.includes("جويرية"); })
+                        : [...ROSTER_25];
+
+                    return {
+                        roster: cleanRoster.length === 25 ? cleanRoster : [...ROSTER_25],
+                        groups: parsed.groups,
+                        revealed: parsed.revealed && typeof parsed.revealed === "object" ? parsed.revealed : {},
+                        pin: typeof parsed.pin === "string" && parsed.pin.trim().length >= 4 ? parsed.pin.trim() : DEFAULT_PIN
+                    };
+                } catch (err) {
+                    return createDefaultState();
+                }
+            }
+
+            function saveState() {
+                try {
+                    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                } catch (err) {
+                    // تجاهل خطأ التخزين في حال وضع التصفح الخاص الصارم
+                }
+            }
+
+            // بناء خريطة بحث سريعة لكل طالبة
+            function buildStudentMap() {
+                const map = {};
+                appState.groups.forEach(function (group) {
+                    const members = Array.isArray(group.members) ? group.members : [];
+                    members.forEach(function (student) {
+                        map[student] = {
+                            groupId: group.id,
+                            type: members.length === 3 ? "trio" : "pair",
+                            members: members,
+                            companions: members.filter(function (m) { return m !== student; }),
+                            reason: group.reason || "توافق في الهمة والصحبة الصالحة في مسار رواحل 7."
+                        };
+                    });
+                });
+                return map;
+            }
+
+            // توليد بتلات زهرية متساقطة في الخلفية
+            function renderPetals() {
+                const layer = document.getElementById("petalsLayer");
+                if (!layer) return;
+                layer.innerHTML = "";
+                const colors = ["#f472b6", "#f9a8d4", "#e9d5ff", "#fda4af", "#fbcfe8"];
+                for (let i = 0; i < 16; i++) {
+                    const div = document.createElement("div");
+                    div.className = "petal";
+                    const leftPct = (i * 6.2 + (i % 3) * 2) % 96;
+                    const dur = 9.5 + (i % 5) * 1.9;
+                    const delay = -(i * 0.85);
+                    const drift = (i % 2 === 0 ? 1 : -1) * (24 + (i % 4) * 16);
+                    const spin = (i % 2 === 0 ? 1 : -1) * (240 + (i % 3) * 110);
+                    const size = 14 + (i % 3) * 5;
+                    const color = colors[i % colors.length];
+
+                    div.style.left = leftPct + "%";
+                    div.style.setProperty("--dur", dur + "s");
+                    div.style.setProperty("--delay", delay + "s");
+                    div.style.setProperty("--drift", drift + "px");
+                    div.style.setProperty("--spin", spin + "deg");
+                    div.innerHTML = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none"><path d="M12 2C16.5 6.8 19 11.8 12 22C5 11.8 7.5 6.8 12 2Z" fill="' + color + '" fill-opacity="0.82"/></svg>';
+                    layer.appendChild(div);
+                }
+            }
+
+            // نافذة الحوار المخصصة
+            function showDialog(options) {
+                const backdrop = document.getElementById("appModal");
+                const emojiEl = document.getElementById("modalEmoji");
+                const titleEl = document.getElementById("modalTitle");
+                const msgEl = document.getElementById("modalMessage");
+                const bodyEl = document.getElementById("modalCustomBody");
+                const actionsEl = document.getElementById("modalActions");
+
+                emojiEl.textContent = options.emoji || "🌸";
+                titleEl.textContent = options.title || "تنبيه";
+                msgEl.textContent = options.message || "";
+                actionsEl.innerHTML = "";
+
+                if (options.customHtml) {
+                    bodyEl.innerHTML = options.customHtml;
+                    bodyEl.classList.remove("hidden");
+                } else {
+                    bodyEl.innerHTML = "";
+                    bodyEl.classList.add("hidden");
+                }
+
+                const buttons = Array.isArray(options.buttons) && options.buttons.length > 0
+                    ? options.buttons
+                    : [{
+                        label: "حسناً",
+                        className: "primary-btn",
+                        onClick: closeDialog
+                    }];
+
+                buttons.forEach(function (btnCfg) {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = btnCfg.className || "secondary-btn";
+                    btn.style.flex = "1";
+                    btn.textContent = btnCfg.label;
+                    btn.addEventListener("click", function () {
+                        if (typeof btnCfg.onClick === "function") {
+                            btnCfg.onClick();
+                        } else {
+                            closeDialog();
+                        }
+                    });
+                    actionsEl.appendChild(btn);
+                });
+
+                backdrop.classList.remove("hidden");
+            }
+
+            function closeDialog() {
+                const backdrop = document.getElementById("appModal");
+                const bodyEl = document.getElementById("modalCustomBody");
+                backdrop.classList.add("hidden");
+                bodyEl.innerHTML = "";
+                bodyEl.classList.add("hidden");
+            }
+
+            // تبديل الحركة البصرية
+            function toggleMotion() {
+                motionPaused = !motionPaused;
+                document.body.classList.toggle("motion-paused", motionPaused);
+                const iconEl = document.getElementById("motionIcon");
+                const labelEl = document.getElementById("motionLabel");
+                if (motionPaused) {
+                    iconEl.textContent = "🌸";
+                    labelEl.textContent = "تشغيل الحركة";
+                } else {
+                    iconEl.textContent = "🦋";
+                    labelEl.textContent = "إيقاف الحركة";
+                }
+            }
+
+            // التبديل بين ركن الطالبات ولوحة المشرفة
+            function switchTab(tabName) {
+                activeTab = tabName;
+                const tabStudentBtn = document.getElementById("tabStudentBtn");
+                const tabSupervisorBtn = document.getElementById("tabSupervisorBtn");
+                const studentSection = document.getElementById("studentSection");
+                const supervisorSection = document.getElementById("supervisorSection");
+
+                if (tabName === "student") {
+                    tabStudentBtn.classList.add("active");
+                    tabSupervisorBtn.classList.remove("active");
+                    studentSection.classList.remove("hidden");
+                    supervisorSection.classList.add("hidden");
+                    renderStudentSelect();
+                } else {
+                    tabSupervisorBtn.classList.add("active");
+                    tabStudentBtn.classList.remove("active");
+                    supervisorSection.classList.remove("hidden");
+                    studentSection.classList.add("hidden");
+                    renderSupervisorPanel();
+                }
+            }
+
+            // تعبئة قائمة الطالبات مع البحث الفوري
+            function renderStudentSelect() {
+                const select = document.getElementById("studentSelect");
+                const searchInput = document.getElementById("studentSearchInput");
+                const query = (searchInput.value || "").trim();
+                const previousValue = select.value;
+
+                const sortedNames = [...appState.roster].sort(function (a, b) {
+                    return a.localeCompare(b, "ar");
+                });
+
+                const filtered = query
+                    ? sortedNames.filter(function (name) { return name.includes(query); })
+                    : sortedNames;
+
+                select.innerHTML = '<option value="">-- اختاري اسمكِ من القائمة (' + filtered.length + ' طالبة) --</option>';
+
+                filtered.forEach(function (name) {
+                    const opt = document.createElement("option");
+                    opt.value = name;
+                    opt.textContent = appState.revealed[name] ? (name + " ✓") : name;
+                    select.appendChild(opt);
+                });
+
+                if (previousValue && filtered.includes(previousValue)) {
+                    select.value = previousValue;
+                } else {
+                    select.value = "";
+                }
+
+                syncRevealButtonState();
+            }
+
+            function syncRevealButtonState() {
+                const select = document.getElementById("studentSelect");
+                const revealBtn = document.getElementById("revealPartnerBtn");
+                const resultCard = document.getElementById("resultCard");
+                const selectedName = select.value;
+
+                if (!selectedName) {
+                    revealBtn.disabled = true;
+                    revealBtn.innerHTML = '<span>اكتشفي رفيقة دربكِ</span><span>🦋✨</span>';
+                    resultCard.classList.add("hidden");
+                    return;
+                }
+
+                if (appState.revealed[selectedName]) {
+                    showPartnerResult(selectedName, true);
+                    revealBtn.disabled = true;
+                    revealBtn.innerHTML = '<span>تم الكشف وحفظ النتيجة ✓</span><span>🌸</span>';
+                } else {
+                    resultCard.classList.add("hidden");
+                    revealBtn.disabled = false;
+                    revealBtn.innerHTML = '<span>اكتشفي رفيقة دربكِ</span><span>🦋✨</span>';
+                }
+            }
+
+            // إظهار بطاقة النتيجة للطالبة
+            function showPartnerResult(studentName, alreadyRevealed) {
+                const studentMap = buildStudentMap();
+                const info = studentMap[studentName];
+                if (!info) return;
+
+                const resultCard = document.getElementById("resultCard");
+                const badgeEl = document.getElementById("alreadyRevealedBadge");
+                const roleEl = document.getElementById("partnerRoleLabel");
+                const namesBox = document.getElementById("partnerNamesContainer");
+                const reasonEl = document.getElementById("compatibilityReasonText");
+                const feedbackEl = document.getElementById("copyFeedback");
+
+                feedbackEl.textContent = "";
+
+                if (alreadyRevealed) {
+                    badgeEl.classList.remove("hidden");
+                } else {
+                    badgeEl.classList.add("hidden");
+                }
+
+                namesBox.innerHTML = "";
+                if (info.type === "trio") {
+                    roleEl.textContent = "رفيقتاكِ في المجموعة الثلاثية المترابطة برواحل 7";
+                    info.companions.forEach(function (compName, idx) {
+                        const pill = document.createElement("div");
+                        pill.className = "partner-name-pill" + (idx === 1 ? " trio-alt" : "");
+                        pill.textContent = (idx === 0 ? "🌸 " : "🌷 ") + compName;
+                        namesBox.appendChild(pill);
+                    });
+                } else {
+                    roleEl.textContent = "رفيقة دربكِ المعتمدة في ثنائيات رواحل 7";
+                    const pill = document.createElement("div");
+                    pill.className = "partner-name-pill";
+                    pill.textContent = "🌸 " + (info.companions[0] || "—");
+                    namesBox.appendChild(pill);
+                }
+
+                reasonEl.textContent = info.reason;
+                resultCard.classList.remove("hidden");
+            }
+
+            // تنفيذ الكشف وحفظه في localStorage
+            function handleRevealPartner() {
+                const select = document.getElementById("studentSelect");
+                const studentName = select.value;
+                if (!studentName) return;
+
+                appState.revealed[studentName] = {
+                    revealedAt: new Date().toISOString()
+                };
+                saveState();
+                showPartnerResult(studentName, false);
+                renderStudentSelect();
+                select.value = studentName;
+                syncRevealButtonState();
+            }
+
+            // نسخ رسالة ترحيب جاهزة
+            function handleCopyGreeting() {
+                const select = document.getElementById("studentSelect");
+                const studentName = select.value;
+                const studentMap = buildStudentMap();
+                const info = studentMap[studentName];
+                const feedbackEl = document.getElementById("copyFeedback");
+
+                if (!studentName || !info) return;
+
+                let msg = "";
+                if (info.type === "trio") {
+                    msg = "السلام عليكم ورحمة الله وبركاته يا " + info.companions[0] + " ويا " + info.companions[1] + " 🌸\n" +
+                        "أنا رفيقتكما في المجموعة الثلاثية في رواحل 7 (" + studentName + ") 🦋\n" +
+                        "سعيدة جداً بصحبتكما، أسأل الله أن يعيننا جميعاً على الخير والثبات وإنجاز المقررات 🌷";
+                } else {
+                    msg = "السلام عليكم ورحمة الله وبركاته يا " + info.companions[0] + " 🌸\n" +
+                        "أنا رفيقة دربكِ في ثنائيات رواحل 7 (" + studentName + ") 🦋\n" +
+                        "سعيدة جداً بصحبتكِ، أسأل الله أن يعيننا على الخير والثبات وإنجاز المقررات 🌷";
+                }
+
+                let copied = false;
+                const ta = document.createElement("textarea");
+                ta.value = msg;
+                ta.setAttribute("readonly", "");
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+
+                try {
+                    copied = document.execCommand("copy");
+                } catch (e) {
+                    copied = false;
+                }
+                document.body.removeChild(ta);
+
+                if (copied) {
+                    feedbackEl.textContent = "✅ تم نسخ رسالة الترحيب! يمكنكِ لصقها وإرسالها الآن.";
+                } else {
+                    feedbackEl.textContent = "ℹ️ لم يتم النسخ تلقائياً؛ يمكنكِ نسخ النص التالي يدوياً: " + msg;
+                }
+            }
+
+            // فتح لوحة المشرفة عند إدخال الرمز الصحيح
+            function handleUnlockSupervisor() {
+                const inputEl = document.getElementById("supervisorPinInput");
+                const entered = (inputEl.value || "").trim();
+                if (entered === appState.pin) {
+                    supervisorUnlocked = true;
+                    inputEl.value = "";
+                    renderSupervisorPanel();
+                } else {
+                    showDialog({
+                        emoji: "🔐",
+                        title: "رمز غير صحيح",
+                        message: "الرمز السري الذي أدخلتِه غير صحيح. حاولي مرة أخرى."
+                    });
+                }
+            }
+
+            // رسم لوحة متابعة المشرفة
+            function renderSupervisorPanel() {
+                const gateCard = document.getElementById("supervisorGateCard");
+                const dashCard = document.getElementById("supervisorDashboardCard");
+
+                if (!supervisorUnlocked) {
+                    gateCard.classList.remove("hidden");
+                    dashCard.classList.add("hidden");
+                    return;
+                }
+
+                gateCard.classList.add("hidden");
+                dashCard.classList.remove("hidden");
+
+                const total = appState.roster.length;
+                let revealedCount = 0;
+                appState.roster.forEach(function (name) {
+                    if (appState.revealed[name]) revealedCount++;
+                });
+
+                const pct = total > 0 ? Math.round((revealedCount / total) * 100) : 0;
+                document.getElementById("statsCounterBadge").textContent = revealedCount + " / " + total + " طالبة (" + pct + "%)";
+                document.getElementById("progressBarFill").style.width = pct + "%";
+
+                const listEl = document.getElementById("supervisorGroupsList");
+                listEl.innerHTML = "";
+
+                appState.groups.forEach(function (group, idx) {
+                    const members = Array.isArray(group.members) ? group.members : [];
+                    const isTrio = members.length === 3;
+                    const doneCount = members.filter(function (m) { return !!appState.revealed[m]; }).length;
+
+                    const card = document.createElement("div");
+                    card.className = "group-item-card" + (isTrio ? " is-trio" : "");
+
+                    const statusText = doneCount === members.length && members.length > 0
+                        ? "مكتملة الكشف ✅"
+                        : (doneCount > 0 ? "كشف جزئي (" + doneCount + "/" + members.length + ") ⏳" : "بانتظار الدخول");
+
+                    const tagHtml = isTrio
+                        ? '<span class="group-tag tag-trio">🦋 مجموعة ثلاثية</span>'
+                        : '<span class="group-tag tag-pair">🌸 ثنائية</span>';
+
+                    const membersHtml = members.map(function (memberName) {
+                        const isDone = !!appState.revealed[memberName];
+                        const resetBtnHtml = isDone
+                            ? '<button type="button" class="mini-reset-btn" data-reset-student="' + escapeAttr(memberName) + '" title="تصفير كشف هذه الطالبة">تصفير</button>'
+                            : "";
+                        return (
+                            '<div class="member-row ' + (isDone ? "done" : "") + '">' +
+                                '<span>' + escapeHtml(memberName) + '</span>' +
+                                '<div style="display:flex;align-items:center;gap:6px;">' +
+                                    '<span class="status-pill ' + (isDone ? "pill-done" : "pill-waiting") + '">' + (isDone ? "كشفت ✓" : "لم تدخل") + "</span>" +
+                                    resetBtnHtml +
+                                "</div>" +
+                            "</div>"
+                        );
+                    }).join("");
+
+                    card.innerHTML =
+                        '<div class="group-item-top">' +
+                            '<div style="display:flex;align-items:center;gap:8px;">' +
+                                '<span style="color:var(--rose-deep);">المجموعة #' + (idx + 1) + "</span>" +
+                                tagHtml +
+                            "</div>" +
+                            '<span style="color:var(--ink-muted);">' + statusText + "</span>" +
+                        "</div>" +
+                        '<div class="members-grid">' + membersHtml + "</div>" +
+                        '<p class="group-reason-note"><strong style="color:var(--rose-deep);">سبب التوافق:</strong> ' + escapeHtml(group.reason || "") + "</p>";
+
+                    listEl.appendChild(card);
+                });
+
+                // ربط أزرار التصفير الفردية
+                listEl.querySelectorAll("[data-reset-student]").forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        const targetName = btn.getAttribute("data-reset-student");
+                        if (!targetName) return;
+                        delete appState.revealed[targetName];
+                        saveState();
+                        renderSupervisorPanel();
+                        renderStudentSelect();
+                    });
+                });
+            }
+
+            // تصفير حالة الكشف للجميع
+            function handleResetAllReveals() {
+                showDialog({
+                    emoji: "🔄",
+                    title: "تصفير كشف جميع الطالبات؟",
+                    message: "سيتم مسح سجل كشف جميع الطالبات الـ 25 مع الإبقاء على المجموعات الـ 12 المعتمدة كما هي.",
+                    buttons: [
+                        {
+                            label: "نعم، صفّر الكل",
+                            className: "danger-btn",
+                            onClick: function () {
+                                appState.revealed = {};
+                                saveState();
+                                closeDialog();
+                                renderSupervisorPanel();
+                                renderStudentSelect();
+                            }
+                        },
+                        {
+                            label: "إلغاء",
+                            className: "secondary-btn",
+                            onClick: closeDialog
+                        }
+                    ]
+                });
+            }
+
+            // تبديل طالبتين بين مجموعتين يدوياً بدون تكرار
+            function handleOpenSwapModal() {
+                const studentMap = buildStudentMap();
+                const sorted = [...appState.roster].sort(function (a, b) { return a.localeCompare(b, "ar"); });
+
+                const optionsHtml = sorted.map(function (name) {
+                    const info = studentMap[name];
+                    const compText = info && info.companions.length ? info.companions.join(" و ") : "";
+                    return '<option value="' + escapeAttr(name) + '">' + escapeHtml(name + " (مع: " + compText + ")") + "</option>";
+                }).join("");
+
+                const formHtml =
+                    '<div class="field-group">' +
+                        '<label class="field-label" for="swapFirstSelect">الطالبة الأولى:</label>' +
+                        '<select id="swapFirstSelect" class="select-control">' + optionsHtml + "</select>" +
+                    "</div>" +
+                    '<div class="field-group">' +
+                        '<label class="field-label" for="swapSecondSelect">الطالبة الثانية:</label>' +
+                        '<select id="swapSecondSelect" class="select-control">' + optionsHtml + "</select>" +
+                    "</div>" +
+                    '<div class="field-group" style="margin-bottom:0;">' +
+                        '<label class="field-label" for="swapReasonInput">سبب التوافق الجديد (اختياري):</label>' +
+                        '<input type="text" id="swapReasonInput" class="input-control" placeholder="اكتبي سبباً مخصصاً أو اتركيه فارغاً...">' +
+                    "</div>";
+
+                showDialog({
+                    emoji: "✏️",
+                    title: "تبديل طالبتين بين مجموعتين",
+                    message: "اختاري طالبتين من مجموعتين مختلفتين لتبديلهما معاً بدون أي تكرار أو نقص في الـ 25 طالبة.",
+                    customHtml: formHtml,
+                    buttons: [
+                        {
+                            label: "حفظ التبديل",
+                            className: "primary-btn",
+                            onClick: function () {
+                                const s1 = document.getElementById("swapFirstSelect").value;
+                                const s2 = document.getElementById("swapSecondSelect").value;
+                                const customReason = (document.getElementById("swapReasonInput").value || "").trim();
+
+                                if (!s1 || !s2 || s1 === s2) {
+                                    showDialog({
+                                        emoji: "⚠️",
+                                        title: "اختيار غير مكتمل",
+                                        message: "يرجى اختيار طالبتين مختلفتين لإجراء التبديل."
+                                    });
+                                    return;
+                                }
+
+                                const g1Idx = appState.groups.findIndex(function (g) { return g.members.includes(s1); });
+                                const g2Idx = appState.groups.findIndex(function (g) { return g.members.includes(s2); });
+
+                                if (g1Idx === -1 || g2Idx === -1) return;
+
+                                if (g1Idx === g2Idx) {
+                                    if (customReason) {
+                                        appState.groups[g1Idx].reason = customReason;
+                                    }
+                                } else {
+                                    const pos1 = appState.groups[g1Idx].members.indexOf(s1);
+                                    const pos2 = appState.groups[g2Idx].members.indexOf(s2);
+                                    appState.groups[g1Idx].members[pos1] = s2;
+                                    appState.groups[g2Idx].members[pos2] = s1;
+
+                                    if (customReason) {
+                                        appState.groups[g1Idx].reason = customReason;
+                                        appState.groups[g2Idx].reason = customReason;
+                                    }
+                                }
+
+                                saveState();
+                                closeDialog();
+                                renderSupervisorPanel();
+                                renderStudentSelect();
+                            }
+                        },
+                        {
+                            label: "إلغاء",
+                            className: "secondary-btn",
+                            onClick: closeDialog
+                        }
+                    ]
+                });
+
+                const sel2 = document.getElementById("swapSecondSelect");
+                if (sel2 && sel2.options.length > 1) {
+                    sel2.selectedIndex = 1;
+                }
+            }
+
+            // تغيير رمز PIN للمشرفة
+            function handleOpenPinModal() {
+                const formHtml =
+                    '<div class="field-group" style="margin-bottom:0;">' +
+                        '<label class="field-label" for="newPinInput">الرمز الجديد (4 أرقام أو أكثر):</label>' +
+                        '<input type="text" id="newPinInput" inputmode="numeric" class="input-control" style="text-align:center;letter-spacing:3px;" value="' + escapeAttr(appState.pin) + '">' +
+                    "</div>";
+
+                showDialog({
+                    emoji: "🔑",
+                    title: "تغيير رمز دخول المشرفة",
+                    message: "أدخلي الرمز السري الجديد للوحة متابعة المشرفة.",
+                    customHtml: formHtml,
+                    buttons: [
+                        {
+                            label: "حفظ الرمز",
+                            className: "primary-btn",
+                            onClick: function () {
+                                const newPin = (document.getElementById("newPinInput").value || "").trim();
+                                if (newPin.length < 4) {
+                                    showDialog({
+                                        emoji: "⚠️",
+                                        title: "رمز قصير",
+                                        message: "يرجى إدخال رمز مكون من 4 خانات على الأقل."
+                                    });
+                                    return;
+                                }
+                                appState.pin = newPin;
+                                saveState();
+                                closeDialog();
+                                showDialog({
+                                    emoji: "✅",
+                                    title: "تم التحديث",
+                                    message: "تم حفظ رمز دخول المشرفة الجديد بنجاح."
+                                });
+                            }
+                        },
+                        {
+                            label: "إلغاء",
+                            className: "secondary-btn",
+                            onClick: closeDialog
+                        }
+                    ]
+                });
+            }
+
+            // دوال حماية النصوص
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
+            }
+
+            function escapeAttr(str) {
+                return escapeHtml(str);
+            }
+
+            // ربط جميع الأحداث مباشرة وتشغيل الفحص الذاتي السريع عند التحميل
+            function initApp() {
+                renderPetals();
+                renderStudentSelect();
+
+                document.getElementById("motionToggleBtn").addEventListener("click", toggleMotion);
+                document.getElementById("tabStudentBtn").addEventListener("click", function () { switchTab("student"); });
+                document.getElementById("tabSupervisorBtn").addEventListener("click", function () { switchTab("supervisor"); });
+
+                document.getElementById("studentSearchInput").addEventListener("input", renderStudentSelect);
+                document.getElementById("studentSelect").addEventListener("change", syncRevealButtonState);
+                document.getElementById("revealPartnerBtn").addEventListener("click", handleRevealPartner);
+                document.getElementById("copyGreetingBtn").addEventListener("click", handleCopyGreeting);
+
+                document.getElementById("unlockSupervisorBtn").addEventListener("click", handleUnlockSupervisor);
+                document.getElementById("supervisorPinInput").addEventListener("keydown", function (e) {
+                    if (e.key === "Enter") handleUnlockSupervisor();
+                });
+
+                document.getElementById("openSwapModalBtn").addEventListener("click", handleOpenSwapModal);
+                document.getElementById("openPinModalBtn").addEventListener("click", handleOpenPinModal);
+                document.getElementById("resetAllRevealsBtn").addEventListener("click", handleResetAllReveals);
+
+                // فحص برمجي سريع للتأكد من سلامة توزيع الـ 25 طالبة
+                const allAssigned = appState.groups.reduce(function (acc, g) {
+                    return acc.concat(g.members || []);
+                }, []);
+                if (allAssigned.length !== 25 || new Set(allAssigned).size !== 25) {
+                    appState = createDefaultState();
+                    saveState();
+                    renderStudentSelect();
+                }
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", initApp);
+            } else {
+                initApp();
+            }
+        })();
+    </script>
+</body>
+</html>
